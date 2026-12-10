@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ADC-015 分布式延迟直方图 · 交互诊断台</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">ADC</div>
+    <div>
+      <h1>分布式延迟直方图 · 交互诊断过程</h1>
+      <p class="subtitle">自选节点 / 窗口 / 统计约束，逐步留存输入版本、结果与假设，提交可复现证据与修正</p>
+    </div>
+  </div>
+  <div class="topbar-actions">
+    <label class="dataset-picker">
+      <span>输入版本（数据集）</span>
+      <select id="dataset-select" aria-label="选择输入版本"></select>
+    </label>
+    <button id="new-session-btn" class="btn btn-ghost" type="button">新建会话</button>
+  </div>
+</header>
+
+<main class="layout">
+  <aside class="sidebar">
+    <section class="panel control-panel">
+      <h2>① 选择筛选与约束</h2>
+      <div class="field">
+        <label for="node-select">节点 node</label>
+        <select id="node-select"><option value="">全部节点</option></select>
+      </div>
+      <div class="field">
+        <label for="window-select">窗口 window</label>
+        <select id="window-select"><option value="">全部窗口</option></select>
+      </div>
+      <fieldset class="constraint-field">
+        <legend>统计约束（可多选）</legend>
+        <div id="constraint-list" class="constraint-list"></div>
+        <div class="preset-row">
+          <button type="button" class="btn btn-mini" data-preset="classic">经典不变量</button>
+          <button type="button" class="btn btn-mini" data-preset="all">全部约束</button>
+          <button type="button" class="btn btn-mini" data-preset="none">清空</button>
+        </div>
+      </fieldset>
+      <div class="field">
+        <label for="hypothesis-input">本轮假设（随筛选步骤留存）</label>
+        <textarea id="hypothesis-input" rows="3"
+          placeholder="例如：某窗口累计桶在相邻边界回落，疑似检查点错位……"></textarea>
+      </div>
+      <button id="run-step-btn" class="btn btn-primary btn-block" type="button">执行筛选检查</button>
+      <p class="hint">初始视图只呈现公开统计值；故障位置与原因只会在你执行约束检查后出现。</p>
+    </section>
+
+    <section class="panel">
+      <h2>④ 性能对照</h2>
+      <div class="field-row">
+        <div class="field">
+          <label for="perf-scale">请求语料倍数</label>
+          <input id="perf-scale" type="number" min="1" step="100" value="1000">
+        </div>
+        <div class="field">
+          <label for="perf-runs">重复次数</label>
+          <input id="perf-runs" type="number" min="1" max="30" value="7">
+        </div>
+      </div>
+      <button id="run-perf-btn" class="btn btn-secondary btn-block" type="button">诊断路径 vs 完整请求重聚合</button>
+      <p class="hint">57 条基础请求 × 倍数（1000 → 57000 条），与 bench_provenance 同方法学。</p>
+    </section>
+
+    <section class="panel">
+      <h2>复现入口</h2>
+      <pre class="cmd-block">python3 -m adc015
+python3 -m adc015 --record-trace --evidence
+python3 -m adc015 --diagnose-out diagnosis_output
+python3 -m unittest discover -s tests -v</pre>
+    </section>
+  </aside>
+
+  <section class="content">
+    <section class="panel overview-panel">
+      <div class="panel-head">
+        <h2>② 初始公开总览（仅统计值）</h2>
+        <div id="version-badge" class="version-badge"></div>
+      </div>
+      <div id="overview-cards" class="stat-cards"></div>
+      <div class="chart-grid">
+        <div>
+          <h3>累计计数桶</h3>
+          <div id="cumulative-chart" class="bar-chart"></div>
+        </div>
+        <div>
+          <h3>桶增量（相邻累计差）</h3>
+          <div id="increment-chart" class="bar-chart"></div>
+        </div>
+      </div>
+      <table class="data-table" id="overview-table">
+        <thead><tr><th>边界上界 ms</th><th>累计计数</th><th>桶增量</th><th>区间语义（整数毫秒）</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>③ 诊断步骤台账（输入版本 · 结果 · 假设）</h2>
+        <div class="ledger-actions">
+          <a id="export-session-link" class="btn btn-ghost btn-mini" href="#" download>导出会话 JSON</a>
+        </div>
+      </div>
+      <div id="steps-list" class="steps-list">
+        <div class="empty-state">尚未执行筛选。选择节点、窗口与统计约束后点击「执行筛选检查」，每一步的输入指纹、结果与假设都会追加到这里。</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>假设台账</h2>
+      <div id="hypothesis-list" class="hypothesis-list"><div class="empty-state">暂无假设。</div></div>
+    </section>
+
+    <section class="panel correction-panel">
+      <h2>⑤ 修正提交与统一校验</h2>
+      <div class="correction-actions">
+        <button id="source-repair-btn" class="btn btn-secondary" type="button" hidden>用请求重聚合生成来源锚定修正</button>
+        <button id="constraint-repair-btn" class="btn btn-secondary" type="button">生成确定性约束最小修复</button>
+      </div>
+      <details class="manual-correction">
+        <summary>手动提交 replacements（高级）</summary>
+        <div class="field">
+          <label for="correction-reason">修正理由 reason</label>
+          <input id="correction-reason" type="text" placeholder="说明证据来源与修复策略">
+        </div>
+        <div class="field">
+          <label for="correction-json">replacements JSON（Snapshot 数组，身份必须已存在）</label>
+          <textarea id="correction-json" rows="6" placeholder='[{"node":"south","window":"09:05","requests":10,"latency_total_ms":430,"cumulative":[2,5,8,10]}]'></textarea>
+        </div>
+        <button id="manual-correction-btn" class="btn btn-primary" type="button">提交手动修正并统一校验</button>
+      </details>
+      <div id="correction-result"></div>
+    </section>
+
+    <section class="panel evidence-panel">
+      <div class="panel-head">
+        <h2>⑥ 提交可复现证据包</h2>
+        <label class="inline-check"><input type="checkbox" id="evidence-with-perf" checked> 附带性能对照</label>
+      </div>
+      <button id="build-evidence-btn" class="btn btn-primary btn-block" type="button">生成证据包（含复现命令与输入指纹）</button>
+      <div id="evidence-result"></div>
+    </section>
+
+    <section class="panel performance-panel">
+      <h2>诊断耗时与状态峰值 · 对照完整请求重聚合</h2>
+      <div id="performance-result"><div class="empty-state">运行左侧「诊断路径 vs 完整请求重聚合」后在此展示对照。</div></div>
+    </section>
+
+    <footer class="footer">
+      <span>ADC-015 本地诊断台 · Python 标准库后端 · 数据为可重放夹具，不对外发送任何数据</span>
+    </footer>
+  </section>
+</main>
+
+<div id="toast" class="toast" hidden></div>
+<script src="/app.js"></script>
+</body>
+</html>

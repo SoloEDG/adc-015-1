@@ -1,0 +1,1641 @@
+{
+  "evidence_id": "EV-848123d43a",
+  "submitted_at": "2026-12-10T03:01:23+00:00",
+  "title": "ADC-015 证据包 B · 单调通过但与请求来源不符的可复现异常及来源级修正",
+  "session_id": "sess-a910e2f850e2",
+  "dataset": {
+    "dataset_id": "trace",
+    "label": "请求级来源实验 record-trace",
+    "kind": "published_plus_requests",
+    "source": "adc015.provenance.sample_published / sample_records",
+    "notes": "公开上报与请求级观测并存；证据以完整请求重聚合为准。",
+    "rows_sha256": "2bb3116b124386b293f23460561cfe06b68cd6d3b7a26b84e07ad1cf21740b7b",
+    "records_sha256": "06242ef36ca83934eab934949acdfb81a54ef1893251ec43e03ffbf11f4f4631",
+    "row_count": 6,
+    "record_count": 57,
+    "meta": {
+      "mutation_random_seed": 941,
+      "window_span_ms": 300000
+    }
+  },
+  "reproduction": {
+    "project": "adc-015",
+    "python": "3.11.2",
+    "platform": "Linux-7.2.12-orbstack-00394-gbecdd6130068-aarch64-with-glibc2.36",
+    "package_root": "/workspace/adc-015-0-1代码生成-1",
+    "git_revision": "15d8040",
+    "commands": [
+      "python3 -m adc015",
+      "python3 -m adc015 --node south --window 09:05 --evidence",
+      "python3 -m adc015 --node west --window 09:05 --evidence",
+      "python3 -m adc015 --record-trace --evidence",
+      "python3 -m adc015 --diagnose-out diagnosis_output",
+      "python3 -m unittest discover -s tests -v",
+      "python3 bench_provenance.py"
+    ],
+    "fingerprint_algorithm": "sha256 of canonical JSON (sort_keys, compact)"
+  },
+  "steps": [
+    {
+      "seq": 1,
+      "at": "2026-12-10T03:01:21+00:00",
+      "input_version": {
+        "dataset_id": "trace",
+        "dataset_rows_sha256": "2bb3116b124386b293f23460561cfe06b68cd6d3b7a26b84e07ad1cf21740b7b",
+        "dataset_records_sha256": "06242ef36ca83934eab934949acdfb81a54ef1893251ec43e03ffbf11f4f4631",
+        "selection": {
+          "node": null,
+          "window": null
+        },
+        "selected_rows_sha256": "2bb3116b124386b293f23460561cfe06b68cd6d3b7a26b84e07ad1cf21740b7b",
+        "selected_row_count": 6,
+        "identities": [
+          [
+            "north",
+            "09:00"
+          ],
+          [
+            "north",
+            "09:05"
+          ],
+          [
+            "south",
+            "09:00"
+          ],
+          [
+            "south",
+            "09:05"
+          ],
+          [
+            "west",
+            "09:00"
+          ],
+          [
+            "west",
+            "09:05"
+          ]
+        ]
+      },
+      "selection": {
+        "node": null,
+        "window": null
+      },
+      "constraints": [
+        "nonnegative",
+        "monotonic",
+        "closure"
+      ],
+      "input_rows": [
+        {
+          "node": "north",
+          "window": "09:00",
+          "requests": 8,
+          "latency_total_ms": 370,
+          "cumulative": [
+            2,
+            4,
+            6,
+            8
+          ]
+        },
+        {
+          "node": "north",
+          "window": "09:05",
+          "requests": 9,
+          "latency_total_ms": 375,
+          "cumulative": [
+            3,
+            5,
+            7,
+            9
+          ]
+        },
+        {
+          "node": "south",
+          "window": "09:00",
+          "requests": 9,
+          "latency_total_ms": 388,
+          "cumulative": [
+            2,
+            5,
+            7,
+            9
+          ]
+        },
+        {
+          "node": "south",
+          "window": "09:05",
+          "requests": 10,
+          "latency_total_ms": 430,
+          "cumulative": [
+            2,
+            5,
+            9,
+            10
+          ]
+        },
+        {
+          "node": "west",
+          "window": "09:00",
+          "requests": 10,
+          "latency_total_ms": 532,
+          "cumulative": [
+            2,
+            4,
+            7,
+            10
+          ]
+        },
+        {
+          "node": "west",
+          "window": "09:05",
+          "requests": 11,
+          "latency_total_ms": 537,
+          "cumulative": [
+            3,
+            5,
+            8,
+            11
+          ]
+        }
+      ],
+      "result": {
+        "constraints": [
+          "nonnegative",
+          "monotonic",
+          "closure"
+        ],
+        "row_count": 6,
+        "aggregate": {
+          "requests": 57,
+          "latency_total_ms": 2632,
+          "boundaries_ms": [
+            10,
+            30,
+            100,
+            1000
+          ],
+          "cumulative": [
+            14,
+            28,
+            44,
+            57
+          ]
+        },
+        "row_results": [
+          {
+            "identity": [
+              "north",
+              "09:00"
+            ],
+            "node": "north",
+            "window": "09:00",
+            "requests": 8,
+            "latency_total_ms": 370,
+            "cumulative": [
+              2,
+              4,
+              6,
+              8
+            ],
+            "checks": [
+              {
+                "constraint": "nonnegative",
+                "label": "总量非负",
+                "status": "pass",
+                "message": "",
+                "findings": []
+              },
+              {
+                "constraint": "monotonic",
+                "label": "累计桶单调不减",
+                "status": "pass",
+                "message": "",
+                "findings": []
+              },
+              {
+                "constraint": "closure",
+                "label": "末桶等于请求总数",
+                "status": "pass",
+                "message": "",
+                "findings": []
+              }
+            ]
+          },
+          {
+            "identity": [
+              "north",
+              "09:05"
+            ],
+            "node": "north",
+            "window": "09:05",
+            "requests": 9,
+            "latency_total_ms": 375,
+            "cumulative": [
+              3,
+              5,
+              7,
+              9
+            ],
+            "checks": [
+              {
+                "constraint": "nonnegative",
+                "label": "总量非负",
+                "status": "pass",
+                "message": "",
+                "findings": []
+              },
+              {
+                "constraint": "monotonic",
+                "label": "累计桶单调不减",
+                "status": "pass",
+                "message": "",
+                "findings": []
+              },
+              {
+                "constraint": "closure",
+                "label": "末桶等于请求总数",
+                "status": "pass",
+                "message": "",
+                "findings": []
+              }
+            ]
+          },
+          {
+            "identity": [
+              "south",
+              "09:00"
+            ],
+            "node": "south",
+            "window": "09:00",
+            "requests": 9,
+            "latency_total_ms": 388,
+            "cumulative": [
+              2,
+              5,
+              7,
+              9
+            ],
+            "checks": [
+              {
+                "constraint": "nonnegative",
+                "label": "总量非负",
+                "status": "pass",
+                "message": "",
+                "findings": []
+              },
+              {
+                "constraint": "monotonic",
+                "label": "累计桶单调不减",
+                "status": "pass",
+                "message": "",
+                "findings": []
+              },
+              {
+                "constraint": "closure",
+                "label": "末桶等于请求总数",
+                "status": "pass",
+                "message": "",
+                "findings": []
+              }
+            ]
+          },
+          {
+            "identity": [
+              "south",
+              "09:05"
+            ],
+            "node": "south",
+            "window": "09:05",
+            "requests": 10,
+            "latency_total_ms": 430,
+            "cumulative": [
+              2,
+              5,
+              9,
+              10
+            ],
+            "checks": [
+              {
+                "constraint": "nonnegative",
+                "label": "总量非负",
+                "status": "pass",
+                "message": "",
+                "findings": []
+              },
+              {
+                "constraint": "monotonic",
+                "label": "累计桶单调不减",
+                "status": "pass",
+                "message": "",
+                "findings": []
+              },
+              {
+                "constraint": "closure",
+                "label": "末桶等于请求总数",
+                "status": "pass",
+                "message": "",
+                "findings": []
+              }
+            ]
+          },
+          {
+            "identity": [
+              "west",
+              "09:00"
+            ],
+            "node": "west",
+            "window": "09:00",
+            "requests": 10,
+            "latency_total_ms": 532,
+            "cumulative": [
+              2,
+              4,
+              7,
+              10
+            ],
+            "checks": [
+              {
+                "constraint": "nonnegative",
+                "label": "总量非负",
+                "status": "pass",
+                "message": "",
+                "findings": []
+              },
+              {
+                "constraint": "monotonic",
+                "label": "累计桶单调不减",
+                "status": "pass",
+                "message": "",
+                "findings": []
+              },
+              {
+                "constraint": "closure",
+                "label": "末桶等于请求总数",
+                "status": "pass",
+                "message": "",
+                "findings": []
+              }
+            ]
+          },
+          {
+            "identity": [
+              "west",
+              "09:05"
+            ],
+            "node": "west",
+            "window": "09:05",
+            "requests": 11,
+            "latency_total_ms": 537,
+            "cumulative": [
+              3,
+              5,
+              8,
+              11
+            ],
+            "checks": [
+              {
+                "constraint": "nonnegative",
+                "label": "总量非负",
+                "status": "pass",
+                "message": "",
+                "findings": []
+              },
+              {
+                "constraint": "monotonic",
+                "label": "累计桶单调不减",
+                "status": "pass",
+                "message": "",
+                "findings": []
+              },
+              {
+                "constraint": "closure",
+                "label": "末桶等于请求总数",
+                "status": "pass",
+                "message": "",
+                "findings": []
+              }
+            ]
+          }
+        ],
+        "aggregate_checks": [
+          {
+            "constraint": "nonnegative",
+            "label": "总量非负",
+            "status": "pass",
+            "message": "",
+            "findings": []
+          },
+          {
+            "constraint": "monotonic",
+            "label": "累计桶单调不减",
+            "status": "pass",
+            "message": "",
+            "findings": []
+          },
+          {
+            "constraint": "closure",
+            "label": "末桶等于请求总数",
+            "status": "pass",
+            "message": "",
+            "findings": []
+          }
+        ],
+        "source": {
+          "duplicate_request_ids": [],
+          "differences": {
+            "('south', '09:05')": {
+              "published": {
+                "node": "south",
+                "window": "09:05",
+                "requests": 10,
+                "latency_total_ms": 430,
+                "cumulative": [
+                  2,
+                  5,
+                  9,
+                  10
+                ]
+              },
+              "from_requests": {
+                "node": "south",
+                "window": "09:05",
+                "requests": 10,
+                "latency_total_ms": 430,
+                "cumulative": [
+                  2,
+                  5,
+                  8,
+                  10
+                ]
+              }
+            }
+          },
+          "difference_count": 1
+        },
+        "passed": true,
+        "failed_identities": []
+      },
+      "findings": [],
+      "hypothesis": "record-trace 的公开聚合可能同样通过全部经典不变量；需要启用请求来源重聚合约束来验证数字是否真的来自请求。"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-10T03:01:21+00:00",
+      "input_version": {
+        "dataset_id": "trace",
+        "dataset_rows_sha256": "2bb3116b124386b293f23460561cfe06b68cd6d3b7a26b84e07ad1cf21740b7b",
+        "dataset_records_sha256": "06242ef36ca83934eab934949acdfb81a54ef1893251ec43e03ffbf11f4f4631",
+        "selection": {
+          "node": null,
+          "window": null
+        },
+        "selected_rows_sha256": "2bb3116b124386b293f23460561cfe06b68cd6d3b7a26b84e07ad1cf21740b7b",
+        "selected_row_count": 6,
+        "identities": [
+          [
+            "north",
+            "09:00"
+          ],
+          [
+            "north",
+            "09:05"
+          ],
+          [
+            "south",
+            "09:00"
+          ],
+          [
+            "south",
+            "09:05"
+          ],
+          [
+            "west",
+            "09:00"
+          ],
+          [
+            "west",
+            "09:05"
+          ]
+        ]
+      },
+      "selection": {
+        "node": null,
+        "window": null
+      },
+      "constraints": [
+        "nonnegative",
+        "monotonic",
+        "closure",
+        "latency_feasible",
+        "source_match"
+      ],
+      "input_rows": [
+        {
+          "node": "north",
+          "window": "09:00",
+          "requests": 8,
+          "latency_total_ms": 370,
+          "cumulative": [
+            2,
+            4,
+            6,
+            8
+          ]
+        },
+        {
+          "node": "north",
+          "window": "09:05",
+          "requests": 9,
+          "latency_total_ms": 375,
+          "cumulative": [
+            3,
+            5,
+            7,
+            9
+          ]
+        },
+        {
+          "node": "south",
+          "window": "09:00",
+          "requests": 9,
+          "latency_total_ms": 388,
+          "cumulative": [
+            2,
+            5,
+            7,
+            9
+          ]
+        },
+        {
+          "node": "south",
+          "window": "09:05",
+          "requests": 10,
+          "latency_total_ms": 430,
+          "cumulative": [
+            2,
+            5,
+            9,
+            10
+          ]
+        },
+        {
+          "node": "west",
+          "window": "09:00",
+          "requests": 10,
+          "latency_total_ms": 532,
+          "cumulative": [
+            2,
+            4,
+            7,
+            10
+          ]
+        },
+        {
+          "node": "west",
+          "window": "09:05",
+          "requests": 11,
+          "latency_total_ms": 537,
+          "cumulative": [
+            3,
+            5,
+            8,
+            11
+          ]
+        }
+      ],
+      "result": {
+        "constraints": [
+          "nonnegative",
+          "monotonic",
+          "closure",
+          "latency_feasible",
+          "source_match"
+        ],
+        "row_count": 6,
+        "aggregate": {
+          "requests": 57,
+          "latency_total_ms": 2632,
+          "boundaries_ms": [
+            10,
+            30,
+            100,
+            1000
+          ],
+          "cumulative": [
+            14,
+            28,
+            44,
+            57
+          ]
+        },
+        "row_results": [
+          {
+            "identity": [
+              "north",
+              "09:00"
+            ],
+            "node": "north",
+            "window": "09:00",
+            "requests": 8,
+            "latency_total_ms": 370,
+            "cumulative": [
+              2,
+              4,
+              6,
+              8
+            ],
+            "checks": [
+              {
+                "constraint": "nonnegative",
+                "label": "总量非负",
+                "status": "pass",
+                "message": "",
+                "findings": []
+              },
+              {
+                "constraint": "monotonic",
+                "label": "累计桶单调不减",
+                "status": "pass",
+                "message": "",
+                "findings": []
+              },
+              {
+                "constraint": "closure",
+                "label": "末桶等于请求总数",
+                "status": "pass",
+                "message": "",
+                "findings": []
+              },
+              {
+                "constraint": "latency_feasible",
+                "label": "延迟总量与桶计数可行域一致",
+                "status": "pass",
+                "message": "",
+                "findings": [
+                  {
+                    "code": "feasible_range",
+                    "min_ms": 286,
+                    "max_ms": 2280
+                  }
+                ]
+              },
+              {
+                "constraint": "source_match",
+                "label": "与请求级重聚合逐字段一致",
+                "status": "pass",
+                "message": "",
+                "findings": []
+              }
+            ]
+          },
+          {
+            "identity": [
+              "north",
+              "09:05"
+            ],
+            "node": "north",
+            "window": "09:05",
+            "requests": 9,
+            "latency_total_ms": 375,
+            "cumulative": [
+              3,
+              5,
+              7,
+              9
+            ],
+            "checks": [
+              {
+                "constraint": "nonnegative",
+                "label": "总量非负",
+                "status": "pass",
+                "message": "",
+                "findings": []
+              },
+              {
+                "constraint": "monotonic",
+                "label": "累计桶单调不减",
+                "status": "pass",
+                "message": "",
+                "findings": []
+              },
+              {
+                "constraint": "closure",
+                "label": "末桶等于请求总数",
+                "status": "pass",
+                "message": "",
+                "findings": []
+              },
+              {
+                "constraint": "latency_feasible",
+                "label": "延迟总量与桶计数可行域一致",
+                "status": "pass",
+                "message": "",
+                "findings": [
+                  {
+                    "code": "feasible_range",
+                    "min_ms": 286,
+                    "max_ms": 2290
+                  }
+                ]
+              },
+              {
+                "constraint": "source_match",
+                "label": "与请求级重聚合逐字段一致",
+                "status": "pass",
+                "message": "",
+                "findings": []
+              }
+            ]
+          },
+          {
+            "identity": [
+              "south",
+              "09:00"
+            ],
+            "node": "south",
+            "window": "09:00",
+            "requests": 9,
+            "latency_total_ms": 388,
+            "cumulative": [
+              2,
+              5,
+              7,
+              9
+            ],
+            "checks": [
+              {
+                "constraint": "nonnegative",
+                "label": "总量非负",
+                "status": "pass",
+                "message": "",
+                "findings": []
+              },
+              {
+                "constraint": "monotonic",
+                "label": "累计桶单调不减",
+                "status": "pass",
+                "message": "",
+                "findings": []
+              },
+              {
+                "constraint": "closure",
+                "label": "末桶等于请求总数",
+                "status": "pass",
+                "message": "",
+                "findings": []
+              },
+              {
+                "constraint": "latency_feasible",
+                "label": "延迟总量与桶计数可行域一致",
+                "status": "pass",
+                "message": "",
+                "findings": [
+                  {
+                    "code": "feasible_range",
+                    "min_ms": 297,
+                    "max_ms": 2310
+                  }
+                ]
+              },
+              {
+                "constraint": "source_match",
+                "label": "与请求级重聚合逐字段一致",
+                "status": "pass",
+                "message": "",
+                "findings": []
+              }
+            ]
+          },
+          {
+            "identity": [
+              "south",
+              "09:05"
+            ],
+            "node": "south",
+            "window": "09:05",
+            "requests": 10,
+            "latency_total_ms": 430,
+            "cumulative": [
+              2,
+              5,
+              9,
+              10
+            ],
+            "checks": [
+              {
+                "constraint": "nonnegative",
+                "label": "总量非负",
+                "status": "pass",
+                "message": "",
+                "findings": []
+              },
+              {
+                "constraint": "monotonic",
+                "label": "累计桶单调不减",
+                "status": "pass",
+                "message": "",
+                "findings": []
+              },
+              {
+                "constraint": "closure",
+                "label": "末桶等于请求总数",
+                "status": "pass",
+                "message": "",
+                "findings": []
+              },
+              {
+                "constraint": "latency_feasible",
+                "label": "延迟总量与桶计数可行域一致",
+                "status": "pass",
+                "message": "",
+                "findings": [
+                  {
+                    "code": "feasible_range",
+                    "min_ms": 258,
+                    "max_ms": 1510
+                  }
+                ]
+              },
+              {
+                "constraint": "source_match",
+                "label": "与请求级重聚合逐字段一致",
+                "status": "fail",
+                "message": "",
+                "findings": [
+                  {
+                    "field": "cumulative",
+                    "published": [
+                      2,
+                      5,
+                      9,
+                      10
+                    ],
+                    "from_requests": [
+                      2,
+                      5,
+                      8,
+                      10
+                    ],
+                    "per_bucket": [
+                      {
+                        "boundary_ms": 100,
+                        "published": 9,
+                        "from_requests": 8,
+                        "delta": 1
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "identity": [
+              "west",
+              "09:00"
+            ],
+            "node": "west",
+            "window": "09:00",
+            "requests": 10,
+            "latency_total_ms": 532,
+            "cumulative": [
+              2,
+              4,
+              7,
+              10
+            ],
+            "checks": [
+              {
+                "constraint": "nonnegative",
+                "label": "总量非负",
+                "status": "pass",
+                "message": "",
+                "findings": []
+              },
+              {
+                "constraint": "monotonic",
+                "label": "累计桶单调不减",
+                "status": "pass",
+                "message": "",
+                "findings": []
+              },
+              {
+                "constraint": "closure",
+                "label": "末桶等于请求总数",
+                "status": "pass",
+                "message": "",
+                "findings": []
+              },
+              {
+                "constraint": "latency_feasible",
+                "label": "延迟总量与桶计数可行域一致",
+                "status": "pass",
+                "message": "",
+                "findings": [
+                  {
+                    "code": "feasible_range",
+                    "min_ms": 418,
+                    "max_ms": 3380
+                  }
+                ]
+              },
+              {
+                "constraint": "source_match",
+                "label": "与请求级重聚合逐字段一致",
+                "status": "pass",
+                "message": "",
+                "findings": []
+              }
+            ]
+          },
+          {
+            "identity": [
+              "west",
+              "09:05"
+            ],
+            "node": "west",
+            "window": "09:05",
+            "requests": 11,
+            "latency_total_ms": 537,
+            "cumulative": [
+              3,
+              5,
+              8,
+              11
+            ],
+            "checks": [
+              {
+                "constraint": "nonnegative",
+                "label": "总量非负",
+                "status": "pass",
+                "message": "",
+                "findings": []
+              },
+              {
+                "constraint": "monotonic",
+                "label": "累计桶单调不减",
+                "status": "pass",
+                "message": "",
+                "findings": []
+              },
+              {
+                "constraint": "closure",
+                "label": "末桶等于请求总数",
+                "status": "pass",
+                "message": "",
+                "findings": []
+              },
+              {
+                "constraint": "latency_feasible",
+                "label": "延迟总量与桶计数可行域一致",
+                "status": "pass",
+                "message": "",
+                "findings": [
+                  {
+                    "code": "feasible_range",
+                    "min_ms": 418,
+                    "max_ms": 3390
+                  }
+                ]
+              },
+              {
+                "constraint": "source_match",
+                "label": "与请求级重聚合逐字段一致",
+                "status": "pass",
+                "message": "",
+                "findings": []
+              }
+            ]
+          }
+        ],
+        "aggregate_checks": [
+          {
+            "constraint": "nonnegative",
+            "label": "总量非负",
+            "status": "pass",
+            "message": "",
+            "findings": []
+          },
+          {
+            "constraint": "monotonic",
+            "label": "累计桶单调不减",
+            "status": "pass",
+            "message": "",
+            "findings": []
+          },
+          {
+            "constraint": "closure",
+            "label": "末桶等于请求总数",
+            "status": "pass",
+            "message": "",
+            "findings": []
+          },
+          {
+            "constraint": "latency_feasible",
+            "label": "延迟总量与桶计数可行域一致",
+            "status": "pass",
+            "message": "",
+            "findings": [
+              {
+                "code": "feasible_range",
+                "min_ms": 1963,
+                "max_ms": 15160
+              }
+            ]
+          }
+        ],
+        "source": {
+          "duplicate_request_ids": [],
+          "differences": {
+            "('south', '09:05')": {
+              "published": {
+                "node": "south",
+                "window": "09:05",
+                "requests": 10,
+                "latency_total_ms": 430,
+                "cumulative": [
+                  2,
+                  5,
+                  9,
+                  10
+                ]
+              },
+              "from_requests": {
+                "node": "south",
+                "window": "09:05",
+                "requests": 10,
+                "latency_total_ms": 430,
+                "cumulative": [
+                  2,
+                  5,
+                  8,
+                  10
+                ]
+              }
+            }
+          },
+          "difference_count": 1
+        },
+        "passed": false,
+        "failed_identities": [
+          [
+            "south",
+            "09:05"
+          ]
+        ]
+      },
+      "findings": [
+        {
+          "scope": "row",
+          "identity": [
+            "south",
+            "09:05"
+          ],
+          "constraint": "source_match",
+          "constraint_label": "与请求级重聚合逐字段一致",
+          "findings": [
+            {
+              "field": "cumulative",
+              "published": [
+                2,
+                5,
+                9,
+                10
+              ],
+              "from_requests": [
+                2,
+                5,
+                8,
+                10
+              ],
+              "per_bucket": [
+                {
+                  "boundary_ms": 100,
+                  "published": 9,
+                  "from_requests": 8,
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "hypothesis": "若 source_match 报告差异，应以 materialize(全部请求) 的逐字段结果作为修正基准，而不是只把汇总数字改到‘看起来合法’。"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-10T03:01:21+00:00",
+      "input_version": {
+        "dataset_id": "trace",
+        "dataset_rows_sha256": "2bb3116b124386b293f23460561cfe06b68cd6d3b7a26b84e07ad1cf21740b7b",
+        "dataset_records_sha256": "06242ef36ca83934eab934949acdfb81a54ef1893251ec43e03ffbf11f4f4631",
+        "selection": {
+          "node": "south",
+          "window": "09:05"
+        },
+        "selected_rows_sha256": "f66c414a62274757827e69913339872ce59b9526374155585905556d28a4089a",
+        "selected_row_count": 1,
+        "identities": [
+          [
+            "south",
+            "09:05"
+          ]
+        ]
+      },
+      "selection": {
+        "node": "south",
+        "window": "09:05"
+      },
+      "constraints": [
+        "nonnegative",
+        "monotonic",
+        "closure",
+        "latency_feasible",
+        "source_match"
+      ],
+      "input_rows": [
+        {
+          "node": "south",
+          "window": "09:05",
+          "requests": 10,
+          "latency_total_ms": 430,
+          "cumulative": [
+            2,
+            5,
+            9,
+            10
+          ]
+        }
+      ],
+      "result": {
+        "constraints": [
+          "nonnegative",
+          "monotonic",
+          "closure",
+          "latency_feasible",
+          "source_match"
+        ],
+        "row_count": 1,
+        "aggregate": {
+          "requests": 10,
+          "latency_total_ms": 430,
+          "boundaries_ms": [
+            10,
+            30,
+            100,
+            1000
+          ],
+          "cumulative": [
+            2,
+            5,
+            9,
+            10
+          ]
+        },
+        "row_results": [
+          {
+            "identity": [
+              "south",
+              "09:05"
+            ],
+            "node": "south",
+            "window": "09:05",
+            "requests": 10,
+            "latency_total_ms": 430,
+            "cumulative": [
+              2,
+              5,
+              9,
+              10
+            ],
+            "checks": [
+              {
+                "constraint": "nonnegative",
+                "label": "总量非负",
+                "status": "pass",
+                "message": "",
+                "findings": []
+              },
+              {
+                "constraint": "monotonic",
+                "label": "累计桶单调不减",
+                "status": "pass",
+                "message": "",
+                "findings": []
+              },
+              {
+                "constraint": "closure",
+                "label": "末桶等于请求总数",
+                "status": "pass",
+                "message": "",
+                "findings": []
+              },
+              {
+                "constraint": "latency_feasible",
+                "label": "延迟总量与桶计数可行域一致",
+                "status": "pass",
+                "message": "",
+                "findings": [
+                  {
+                    "code": "feasible_range",
+                    "min_ms": 258,
+                    "max_ms": 1510
+                  }
+                ]
+              },
+              {
+                "constraint": "source_match",
+                "label": "与请求级重聚合逐字段一致",
+                "status": "fail",
+                "message": "",
+                "findings": [
+                  {
+                    "field": "cumulative",
+                    "published": [
+                      2,
+                      5,
+                      9,
+                      10
+                    ],
+                    "from_requests": [
+                      2,
+                      5,
+                      8,
+                      10
+                    ],
+                    "per_bucket": [
+                      {
+                        "boundary_ms": 100,
+                        "published": 9,
+                        "from_requests": 8,
+                        "delta": 1
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "aggregate_checks": [
+          {
+            "constraint": "nonnegative",
+            "label": "总量非负",
+            "status": "pass",
+            "message": "",
+            "findings": []
+          },
+          {
+            "constraint": "monotonic",
+            "label": "累计桶单调不减",
+            "status": "pass",
+            "message": "",
+            "findings": []
+          },
+          {
+            "constraint": "closure",
+            "label": "末桶等于请求总数",
+            "status": "pass",
+            "message": "",
+            "findings": []
+          },
+          {
+            "constraint": "latency_feasible",
+            "label": "延迟总量与桶计数可行域一致",
+            "status": "pass",
+            "message": "",
+            "findings": [
+              {
+                "code": "feasible_range",
+                "min_ms": 258,
+                "max_ms": 1510
+              }
+            ]
+          }
+        ],
+        "source": {
+          "duplicate_request_ids": [],
+          "differences": {
+            "('south', '09:05')": {
+              "published": {
+                "node": "south",
+                "window": "09:05",
+                "requests": 10,
+                "latency_total_ms": 430,
+                "cumulative": [
+                  2,
+                  5,
+                  9,
+                  10
+                ]
+              },
+              "from_requests": {
+                "node": "south",
+                "window": "09:05",
+                "requests": 10,
+                "latency_total_ms": 430,
+                "cumulative": [
+                  2,
+                  5,
+                  8,
+                  10
+                ]
+              }
+            }
+          },
+          "difference_count": 1
+        },
+        "passed": false,
+        "failed_identities": [
+          [
+            "south",
+            "09:05"
+          ]
+        ]
+      },
+      "findings": [
+        {
+          "scope": "row",
+          "identity": [
+            "south",
+            "09:05"
+          ],
+          "constraint": "source_match",
+          "constraint_label": "与请求级重聚合逐字段一致",
+          "findings": [
+            {
+              "field": "cumulative",
+              "published": [
+                2,
+                5,
+                9,
+                10
+              ],
+              "from_requests": [
+                2,
+                5,
+                8,
+                10
+              ],
+              "per_bucket": [
+                {
+                  "boundary_ms": 100,
+                  "published": 9,
+                  "from_requests": 8,
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "hypothesis": "将来源差异收敛到 south/09:05 单一身份复核。"
+    }
+  ],
+  "hypotheses": [
+    {
+      "id": "hyp-01",
+      "seq": 1,
+      "text": "record-trace 的公开聚合可能同样通过全部经典不变量；需要启用请求来源重聚合约束来验证数字是否真的来自请求。",
+      "status": "open",
+      "created_at": "2026-12-10T03:01:21+00:00"
+    },
+    {
+      "id": "hyp-02",
+      "seq": 2,
+      "text": "若 source_match 报告差异，应以 materialize(全部请求) 的逐字段结果作为修正基准，而不是只把汇总数字改到‘看起来合法’。",
+      "status": "open",
+      "created_at": "2026-12-10T03:01:21+00:00"
+    },
+    {
+      "id": "hyp-03",
+      "seq": 3,
+      "text": "将来源差异收敛到 south/09:05 单一身份复核。",
+      "status": "open",
+      "created_at": "2026-12-10T03:01:21+00:00"
+    }
+  ],
+  "confirmed_anomalies": [
+    {
+      "detected_at_step": 2,
+      "selection": {
+        "node": null,
+        "window": null
+      },
+      "constraint": "source_match",
+      "constraint_label": "与请求级重聚合逐字段一致",
+      "scope": "row",
+      "identity": [
+        "south",
+        "09:05"
+      ],
+      "detail": [
+        {
+          "field": "cumulative",
+          "published": [
+            2,
+            5,
+            9,
+            10
+          ],
+          "from_requests": [
+            2,
+            5,
+            8,
+            10
+          ],
+          "per_bucket": [
+            {
+              "boundary_ms": 100,
+              "published": 9,
+              "from_requests": 8,
+              "delta": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "detected_at_step": 3,
+      "selection": {
+        "node": "south",
+        "window": "09:05"
+      },
+      "constraint": "source_match",
+      "constraint_label": "与请求级重聚合逐字段一致",
+      "scope": "row",
+      "identity": [
+        "south",
+        "09:05"
+      ],
+      "detail": [
+        {
+          "field": "cumulative",
+          "published": [
+            2,
+            5,
+            9,
+            10
+          ],
+          "from_requests": [
+            2,
+            5,
+            8,
+            10
+          ],
+          "per_bucket": [
+            {
+              "boundary_ms": 100,
+              "published": 9,
+              "from_requests": 8,
+              "delta": 1
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "correction": {
+    "correction_id": "corr-4a7cf46e",
+    "strategy": "request_reaggregation",
+    "reason": "以全部请求记录独立重聚合结果为基准，逐字段替换公开上报中不一致的节点-窗口快照。",
+    "replacements": [
+      {
+        "node": "south",
+        "window": "09:05",
+        "requests": 10,
+        "latency_total_ms": 430,
+        "cumulative": [
+          2,
+          5,
+          8,
+          10
+        ]
+      }
+    ],
+    "accepted": true,
+    "identity_preserved": true,
+    "structural_constraints_passed": true,
+    "source_exact_match": true,
+    "corrected_aggregate": {
+      "requests": 57,
+      "latency_total_ms": 2632,
+      "boundaries_ms": [
+        10,
+        30,
+        100,
+        1000
+      ],
+      "cumulative": [
+        14,
+        28,
+        43,
+        57
+      ]
+    }
+  },
+  "performance_reference": {
+    "generated_at": "2026-12-10T03:01:23+00:00",
+    "methodology": {
+      "runs": 7,
+      "median": "median of runs[1:] (first iteration treated as warm-up)",
+      "memory": "tracemalloc peak traced bytes within each benchmark",
+      "timing": "time.perf_counter milliseconds",
+      "python": "3.11.2"
+    },
+    "corpus": {
+      "request_records": 57000,
+      "published_reports": 6000,
+      "fixture_base_records": 57,
+      "scale": 1000
+    },
+    "workloads": {
+      "full_request_reaggregation": {
+        "description": "完整请求重聚合参考 materialize(全部请求记录)",
+        "stage": "reference",
+        "median_ms": 77.91460095904768,
+        "runs_ms": [
+          73.57745408080518,
+          74.4377919472754,
+          85.09630290791392,
+          79.5283589977771,
+          76.30084292031825,
+          87.70085801370442,
+          75.32562897540629
+        ],
+        "peak_traced_bytes": 3545552
+      },
+      "evidence_reconcile": {
+        "description": "证据链路 reconcile：完整重聚合 + 逐身份差异",
+        "stage": "evidence",
+        "median_ms": 89.33320047799498,
+        "runs_ms": [
+          81.62291208282113,
+          92.58321695961058,
+          86.0307258553803,
+          84.58171784877777,
+          92.78975892812014,
+          86.08318399637938,
+          92.67117502167821
+        ],
+        "peak_traced_bytes": 5643576
+      },
+      "interactive_overview": {
+        "description": "交互初始总览：合并全部上报并检查聚合约束",
+        "stage": "interactive-overview",
+        "median_ms": 0.5944614531472325,
+        "runs_ms": [
+          0.6170449778437614,
+          0.6025449838489294,
+          0.5771699361503124,
+          0.6133371498435736,
+          0.583169050514698,
+          0.5863779224455357,
+          0.6190449930727482
+        ],
+        "peak_traced_bytes": 52248
+      },
+      "interactive_drill": {
+        "description": "交互下钻：单节点窗口 500:south/09:05 全约束检查",
+        "stage": "interactive-drill",
+        "median_ms": 0.05868752487003803,
+        "runs_ms": [
+          0.08358294144272804,
+          0.061959028244018555,
+          0.060542020946741104,
+          0.05916692316532135,
+          0.058208126574754715,
+          0.05750101990997791,
+          0.05808379501104355
+        ],
+        "peak_traced_bytes": 4688
+      },
+      "full_constraint_audit": {
+        "description": "全量审计：对全部上报逐行跑全部约束并生成结构化发现",
+        "stage": "audit-all-rows",
+        "median_ms": 159.80890952050686,
+        "runs_ms": [
+          149.80825502425432,
+          158.67625805549324,
+          160.0315140094608,
+          158.20529800839722,
+          159.5863050315529,
+          164.06003502197564,
+          167.4509688746184
+        ],
+        "peak_traced_bytes": 10473072
+      }
+    },
+    "comparison": {
+      "interactive_overview_ms_vs_reference_ratio": 0.007629654080621996,
+      "interactive_drill_ms_vs_reference_ratio": 0.0007532288447563828,
+      "full_audit_ms_vs_reference_ratio": 2.051077815369975,
+      "interactive_overview_peak_vs_reference_ratio": 0.014736210327757144,
+      "interactive_drill_peak_vs_reference_ratio": 0.0013222200661561303,
+      "full_audit_peak_vs_reference_ratio": 2.9538621912751526
+    },
+    "interpretation": "点击驱动的筛选步骤（总览合并或单节点窗口下钻）只触碰选中的行，耗时与状态峰值比完整请求重聚合小 2-4 个数量级；最终证据仍由完整请求重聚合（reference/evidence_reconcile）锚定。对全部上报逐行展开结构化审计的成本与完整重聚合同阶，因此诊断过程以筛选收敛范围、以请求重聚合做最终裁决。"
+  },
+  "outcome": "reproduced_and_corrected"
+}

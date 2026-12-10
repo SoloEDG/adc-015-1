@@ -1,0 +1,30 @@
+{
+  "evidence": "EV-779e3c7c6d",
+  "reason": "对 south/09:05 做相邻累计值转置修复 (1,6,5,9)->(1,5,6,9)；对 west/09:05 做最小累计编辑 (2,5,6,7)->(2,5,7,7)，保持请求数 7 与延迟总量 150 不变，使请求数、延迟总量、累计桶同时满足约束。",
+  "replacements": [
+    {
+      "node": "south",
+      "window": "09:05",
+      "requests": 9,
+      "latency_total_ms": 390,
+      "cumulative": [
+        1,
+        5,
+        6,
+        9
+      ]
+    },
+    {
+      "node": "west",
+      "window": "09:05",
+      "requests": 7,
+      "latency_total_ms": 150,
+      "cumulative": [
+        2,
+        5,
+        7,
+        7
+      ]
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "submission_id": "SUB-f4f5b2a9de23",
+  "generated_at": "2026-12-10T03:01:21+00:00",
+  "git_revision": "15d8040",
+  "python": "3.11.2",
+  "artifacts": [
+    "session_public.json",
+    "evidence_public.json",
+    "correction_public.json",
+    "session_trace.json",
+    "evidence_trace.json",
+    "correction_trace.json",
+    "performance.json",
+    "lab_bench_outputs.json",
+    "诊断报告.md",
+    "evidence_submission.json",
+    "MANIFEST.json"
+  ],
+  "public_correction_accepted": true,
+  "trace_correction_accepted": true,
+  "trace_source_exact_match": true,
+  "headline_findings": [
+    "public/south 09:05 累计桶倒置 (1,6,5,9)：monotonic 约束失败",
+    "public/west 09:05 (2,5,6,7) 单调性通过但延迟总量 150 < 可行下界 165",
+    "trace/south 09:05 公开累计 (2,5,9,10) 通过经典不变量，请求重聚合为 (2,5,8,10)"
+  ],
+  "reproduce": [
+    "python3 -m adc015 --diagnose-out diagnosis_output",
+    "python3 -m adc015 --record-trace --evidence",
+    "python3 -m adc015 --record-trace --candidate diagnosis_output/correction_trace.json",
+    "python3 -m adc015 --workbench"
+  ]
+}

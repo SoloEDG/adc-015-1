@@ -19,3 +19,17 @@ Python 3 标准库。五个职责模块为 `snapshots`（节点窗口输入）�
 
 `timeline` 把请求版本与节点公开上报放在同一可重放时间线。测试中一条请求的事件时间跨越窗口边界后，公开上报与请求来源分别在两个窗口出现差异；初始视图仍不说明原因。当前没有跨来源的统一修正提交。
 `python3 bench_timeline.py` 在 57000 条请求记录与 80 份报告上核对两来源并测量耗时和 Python 跟踪内存。
+
+## 交互诊断台（0-1 新增能力）
+
+`adc015.workbench` 把上述零散观测串成一条可交互、可留存、可提交的诊断过程；`adc015.web` 是零第三方依赖的本地 Web 工作台（`adc015/webapp/` 为原生 HTML/JS/CSS）。
+
+- 启动：`python3 -m adc015 --workbench --host 127.0.0.1 --port 8765`，浏览器打开 `http://127.0.0.1:8765/`。
+- 也可直接运行无头完整诊断并落盘提交包：`python3 -m adc015 --diagnose-out diagnosis_output`（退出码 0 表示两份修正均通过统一校验）。
+- 四个可切换的**输入版本**：`public`（默认 `samples()` 公开总览）、`stream`（版本化到达重放，含 accepted/duplicate/stale）、`trace`（`sample_published()` + `sample_records()` 请求来源）、`timeline`（跨窗口事件时间线）。每个数据集与每次筛选都记录 sha256 指纹、选中行快照、选择参数、约束结果与假设，会话可导出/落盘为 JSON。
+- 五类**统计约束**由用户勾选：总量非负、累计桶单调不减、末桶等于请求数、延迟总量与桶计数可行域一致（按包含式上界与整数毫秒契约推导上下界）、与请求级重聚合逐字段一致。初始视图（`overview`）只含请求数、延迟总量、边界与累计计数，不标注故障位置或原因；差异只在执行筛选步骤后出现。
+- 修正有两条确定性策略：`constraint`（相邻倒置累计值转置；延迟可行域冲突时的最小累计编辑，保持请求数与延迟总量不变）与 `source`（以 `materialize(全部请求)` 逐字段替换）。`verify_unified` 同时要求身份/顺序保持、全部约束通过、且（有请求来源时）修正结果与完整请求重聚合**逐字段相等**——请求数、延迟总量、累计桶三者同时一致。
+- 证据包包含复现命令、Python/版本/ git 修订、输入指纹、步骤台账、假设台账、确认异常与修正校验；`--diagnose-out` 产出 `session_*.json`、`evidence_*.json`、CLI 可直接消费的 `correction_*.json`（`python3 -m adc015 --record-trace --candidate diagnosis_output/correction_trace.json`）、`performance.json`、`lab_bench_outputs.json`、`evidence_submission.json`、`MANIFEST.json` 与 `诊断报告.md`。
+- `performance_comparison(scale=1000, runs=7)` 用与 `bench_*` 相同的 `perf_counter` 中位（去掉首次预热）与 `tracemalloc` 峰值方法，对照完整请求重聚合参考：交互总览/单窗口下钻比 57000 请求重聚合便宜 2–4 个数量级，最终证据的 reconcile 与 `bench_provenance.py` 同阶（约 86 ms / 5.6 MB）；全量逐行审计的成本也如实列出。
+- API：`GET /api/datasets`、`POST /api/sessions`、`GET /api/sessions/<id>`、`POST /api/sessions/<id>/step|hypothesis|hypothesis-status|correction|evidence`、`GET /api/performance`、`GET /api/sessions/<id>/export`。测试见 `tests/test_workbench.py`（含线程内 HTTP 端到端冒烟）。
+

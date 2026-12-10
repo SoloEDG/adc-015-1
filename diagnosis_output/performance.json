@@ -1,0 +1,102 @@
+{
+  "generated_at": "2026-12-10T03:01:23+00:00",
+  "methodology": {
+    "runs": 7,
+    "median": "median of runs[1:] (first iteration treated as warm-up)",
+    "memory": "tracemalloc peak traced bytes within each benchmark",
+    "timing": "time.perf_counter milliseconds",
+    "python": "3.11.2"
+  },
+  "corpus": {
+    "request_records": 57000,
+    "published_reports": 6000,
+    "fixture_base_records": 57,
+    "scale": 1000
+  },
+  "workloads": {
+    "full_request_reaggregation": {
+      "description": "完整请求重聚合参考 materialize(全部请求记录)",
+      "stage": "reference",
+      "median_ms": 77.91460095904768,
+      "runs_ms": [
+        73.57745408080518,
+        74.4377919472754,
+        85.09630290791392,
+        79.5283589977771,
+        76.30084292031825,
+        87.70085801370442,
+        75.32562897540629
+      ],
+      "peak_traced_bytes": 3545552
+    },
+    "evidence_reconcile": {
+      "description": "证据链路 reconcile：完整重聚合 + 逐身份差异",
+      "stage": "evidence",
+      "median_ms": 89.33320047799498,
+      "runs_ms": [
+        81.62291208282113,
+        92.58321695961058,
+        86.0307258553803,
+        84.58171784877777,
+        92.78975892812014,
+        86.08318399637938,
+        92.67117502167821
+      ],
+      "peak_traced_bytes": 5643576
+    },
+    "interactive_overview": {
+      "description": "交互初始总览：合并全部上报并检查聚合约束",
+      "stage": "interactive-overview",
+      "median_ms": 0.5944614531472325,
+      "runs_ms": [
+        0.6170449778437614,
+        0.6025449838489294,
+        0.5771699361503124,
+        0.6133371498435736,
+        0.583169050514698,
+        0.5863779224455357,
+        0.6190449930727482
+      ],
+      "peak_traced_bytes": 52248
+    },
+    "interactive_drill": {
+      "description": "交互下钻：单节点窗口 500:south/09:05 全约束检查",
+      "stage": "interactive-drill",
+      "median_ms": 0.05868752487003803,
+      "runs_ms": [
+        0.08358294144272804,
+        0.061959028244018555,
+        0.060542020946741104,
+        0.05916692316532135,
+        0.058208126574754715,
+        0.05750101990997791,
+        0.05808379501104355
+      ],
+      "peak_traced_bytes": 4688
+    },
+    "full_constraint_audit": {
+      "description": "全量审计：对全部上报逐行跑全部约束并生成结构化发现",
+      "stage": "audit-all-rows",
+      "median_ms": 159.80890952050686,
+      "runs_ms": [
+        149.80825502425432,
+        158.67625805549324,
+        160.0315140094608,
+        158.20529800839722,
+        159.5863050315529,
+        164.06003502197564,
+        167.4509688746184
+      ],
+      "peak_traced_bytes": 10473072
+    }
+  },
+  "comparison": {
+    "interactive_overview_ms_vs_reference_ratio": 0.007629654080621996,
+    "interactive_drill_ms_vs_reference_ratio": 0.0007532288447563828,
+    "full_audit_ms_vs_reference_ratio": 2.051077815369975,
+    "interactive_overview_peak_vs_reference_ratio": 0.014736210327757144,
+    "interactive_drill_peak_vs_reference_ratio": 0.0013222200661561303,
+    "full_audit_peak_vs_reference_ratio": 2.9538621912751526
+  },
+  "interpretation": "点击驱动的筛选步骤（总览合并或单节点窗口下钻）只触碰选中的行，耗时与状态峰值比完整请求重聚合小 2-4 个数量级；最终证据仍由完整请求重聚合（reference/evidence_reconcile）锚定。对全部上报逐行展开结构化审计的成本与完整重聚合同阶，因此诊断过程以筛选收敛范围、以请求重聚合做最终裁决。"
+}

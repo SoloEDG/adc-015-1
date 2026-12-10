@@ -1,0 +1,18 @@
+{
+  "evidence": "EV-848123d43a",
+  "reason": "以全部请求记录独立重聚合结果为基准，逐字段替换公开上报中不一致的节点-窗口快照。",
+  "replacements": [
+    {
+      "node": "south",
+      "window": "09:05",
+      "requests": 10,
+      "latency_total_ms": 430,
+      "cumulative": [
+        2,
+        5,
+        8,
+        10
+      ]
+    }
+  ]
+}

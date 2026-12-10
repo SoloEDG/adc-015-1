@@ -1,0 +1,44 @@
+{
+  "files": {
+    "correction_public.json": {
+      "bytes": 681,
+      "sha256": "de8ecb712b842f0fbcb44237749aab68760ab4983cbf01f8ed60a0f5652e2376"
+    },
+    "correction_trace.json": {
+      "bytes": 379,
+      "sha256": "561df52cf5bb142f16ed12766e001d01ae223054e6464f3339f03d7af7d1aaef"
+    },
+    "evidence_public.json": {
+      "bytes": 44459,
+      "sha256": "936a5953b6b86a03125e142e9bdd13f3b09d4120bcb5041b94e1cd85ed930d7e"
+    },
+    "evidence_submission.json": {
+      "bytes": 1123,
+      "sha256": "375e6db4101fe53579b0aa19ca745c61d5f16a762efd9b80919d4ed5f68ba3e3"
+    },
+    "evidence_trace.json": {
+      "bytes": 43709,
+      "sha256": "504c6da79e5901dbcd359b564e6912fb97911e92b09a746595a49e0a4b6feff1"
+    },
+    "lab_bench_outputs.json": {
+      "bytes": 1019,
+      "sha256": "e2c738c75ebc7a23cc44bcaf0db2af56eda99efb0aec83745e1dadbf15387063"
+    },
+    "performance.json": {
+      "bytes": 3564,
+      "sha256": "91aeef59f57f7dc1fa81c9fc76099c637c54373cdfd040fdce383dc90c15330e"
+    },
+    "session_public.json": {
+      "bytes": 98314,
+      "sha256": "bcec97e16e5af9f3008318ef691dab05ce3b98b7ba9f5bc47422c62fccb09878"
+    },
+    "session_trace.json": {
+      "bytes": 97238,
+      "sha256": "79ebea2a49c6007416c94407f508cc46eae11a6e0d7528e6c5cd06d8b33cae1b"
+    },
+    "诊断报告.md": {
+      "bytes": 9416,
+      "sha256": "fbbcd119384052ea4a6804bbfe30849fadc448255a857a4dac5722a5a94b6ca1"
+    }
+  }
+}

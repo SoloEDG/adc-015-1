@@ -25,12 +25,40 @@ def main():
                         help="replay versioned node-window arrivals before aggregation")
     parser.add_argument("--record-trace", action="store_true",
                         help="use reports with separate request-level observations")
+    parser.add_argument("--workbench", action="store_true",
+                        help="launch the interactive diagnostic workbench web UI")
+    parser.add_argument("--host", default="127.0.0.1",
+                        help="workbench bind host (default 127.0.0.1)")
+    parser.add_argument("--port", type=int, default=8765,
+                        help="workbench bind port (default 8765)")
+    parser.add_argument("--diagnose-out", type=Path,
+                        help="run the guided headless diagnosis and write the "
+                             "session/evidence/correction bundle to this directory")
     repair_group = parser.add_mutually_exclusive_group()
     repair_group.add_argument("--candidate", type=Path,
                               help="JSON file with evidence, reason and replacement snapshots")
     repair_group.add_argument("--repair", type=Path,
                               help="Python file exporting repair(rows) for held-out validation")
     args = parser.parse_args()
+
+    if args.diagnose_out is not None:
+        from .workbench import run_guided_diagnosis
+        summary = run_guided_diagnosis(args.diagnose_out)
+        submission = summary["submission"]
+        print(json.dumps({"submission": submission,
+                          "outdir": summary["outdir"],
+                          "artifacts": summary["artifacts"]},
+                         ensure_ascii=False, indent=2))
+        if not (submission["public_correction_accepted"]
+                and submission["trace_correction_accepted"]):
+            raise SystemExit(1)
+        return
+
+    if args.workbench:
+        from .web import serve
+        serve(host=args.host, port=args.port)
+        return
+
     if args.stream and args.record_trace:
         parser.error("choose one trace mode")
     rows = (sample_published() if args.record_trace else
